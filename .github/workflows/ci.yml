@@ -1,0 +1,62 @@
+name: Flutter and Firebase tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        run: flutter test --coverage
+
+      - name: Build Flutter web app shell
+        run: flutter build web --release
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@14
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Test PWA offline cache
+        run: |
+          node --check web/smartpantry-sw.js
+          npm run test:pwa
+
+      - name: Run Auth and Firestore emulator tests
+        run: npm run test:rules

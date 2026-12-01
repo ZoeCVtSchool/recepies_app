@@ -1,0 +1,30 @@
+Analyzing lib, test...
+No issues found!
+00:00 +0: loading C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart
+00:00 +0: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validateRequiredText — validation paths rejects null, empty, and whitespace-only input
+00:00 +1: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validateRequiredText — validation paths accepts text containing non-whitespace characters
+00:00 +2: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validateEmailAddress — format decisions and boundaries rejects missing and malformed addresses
+00:00 +3: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validateEmailAddress — format decisions and boundaries accepts a normal address and trims surrounding whitespace
+00:00 +4: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validateEmailAddress — format decisions and boundaries accepts uppercase addresses
+00:00 +5: C:/Users/HPIncUser/recepies_proyect/test/white_box_logic_test.dart: validatePassword — minimum-length boundary rejects five characters and accepts six
+00:00 +6: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +7: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +8: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +9: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +10: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +11: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +12: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +13: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +14: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +15: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +16: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +17: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +18: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:00 +19: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el formulario de login rechaza campos vacíos
+00:03 +20: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el login muestra el error de credenciales de Firebase
+00:04 +21: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el login informa cuando no hay conexión con Firebase
+00:04 +22: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el login envía credenciales válidas al servicio
+00:05 +23: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el registro valida nombre, correo y contraseña
+00:05 +24: C:/Users/HPIncUser/recepies_proyect/test/widget_test.dart: el registro envía los datos de la cuenta al servicio
+00:07 +25: All tests passed!
+COMBINED_VALIDATION_ELAPSED=00:00:50.8325232 (dart analyze lib test + flutter test --coverage)

@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validIncident(data, ownerUid) {
+      return data.keys().hasAll([
+          'codigo',
+          'equipo',
+          'descripcion',
+          'prioridad',
+          'estado',
+          'creadoPor',
+          'creadoEn',
+          'actualizadoEn'
+        ])
+        && data.keys().hasOnly([
+          'codigo',
+          'equipo',
+          'descripcion',
+          'prioridad',
+          'estado',
+          'creadoPor',
+          'creadoEn',
+          'actualizadoEn'
+        ])
+        && data.creadoPor == ownerUid
+        && data.codigo is string
+        && data.codigo.size() > 0
+        && data.codigo.size() <= 40
+        && data.equipo is string
+        && data.equipo.size() > 0
+        && data.equipo.size() <= 120
+        && data.descripcion is string
+        && data.descripcion.size() > 0
+        && data.descripcion.size() <= 2000
+        && data.prioridad in ['Baja', 'Media', 'Alta', 'Crítica']
+        && data.estado in ['Abierto', 'En atención', 'Resuelto']
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    match /incidencias/{incidentId} {
+      allow create: if signedIn()
+        && validIncident(request.resource.data, request.auth.uid)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow get, list: if signedIn()
+        && resource.data.creadoPor == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.creadoPor == request.auth.uid
+        && validIncident(request.resource.data, request.auth.uid)
+        && request.resource.data.creadoPor == resource.data.creadoPor
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow delete: if signedIn()
+        && resource.data.creadoPor == request.auth.uid;
+    }
+  }
+}
