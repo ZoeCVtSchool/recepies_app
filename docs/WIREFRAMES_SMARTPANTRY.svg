@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760">
+  <rect width="1120" height="760" fill="#F7F8F4"/>
+  <text x="560" y="42" text-anchor="middle" fill="#202A22" font-family="Arial, sans-serif" font-size="26" font-weight="700">SmartPantry · Wireframes móviles</text>
+  <text x="560" y="68" text-anchor="middle" fill="#778078" font-family="Arial, sans-serif" font-size="14">Propuesta de baja fidelidad para acceso, despensa y escaneo</text>
+
+  <g font-family="Arial, sans-serif">
+    <text x="200" y="112" text-anchor="middle" fill="#315C43" font-size="17" font-weight="700">1. Acceso</text>
+    <rect x="70" y="128" width="260" height="560" rx="32" fill="#202A22"/>
+    <rect x="82" y="145" width="236" height="526" rx="23" fill="#FFFFFF"/>
+    <rect x="158" y="154" width="84" height="8" rx="4" fill="#D6DDD7"/>
+    <circle cx="200" cy="228" r="37" fill="#E9F1E8"/>
+    <path d="M200 205 C179 219 184 244 200 251 C216 244 221 219 200 205Z" fill="#315C43"/>
+    <text x="200" y="291" text-anchor="middle" fill="#202A22" font-size="22" font-weight="700">SmartPantry</text>
+    <text x="200" y="317" text-anchor="middle" fill="#778078" font-size="13">Tu despensa, bajo control</text>
+    <text x="105" y="364" fill="#202A22" font-size="12" font-weight="700">Correo electrónico</text>
+    <rect x="103" y="374" width="194" height="42" rx="9" fill="#FFFFFF" stroke="#CAD3CC"/>
+    <text x="116" y="400" fill="#9AA39C" font-size="12">correo@ejemplo.com</text>
+    <text x="105" y="444" fill="#202A22" font-size="12" font-weight="700">Contraseña</text>
+    <rect x="103" y="454" width="194" height="42" rx="9" fill="#FFFFFF" stroke="#CAD3CC"/>
+    <text x="116" y="480" fill="#9AA39C" font-size="14">••••••••</text>
+    <rect x="103" y="520" width="194" height="46" rx="12" fill="#315C43"/>
+    <text x="200" y="549" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Iniciar sesión</text>
+    <text x="200" y="594" text-anchor="middle" fill="#315C43" font-size="12">Crear una cuenta</text>
+    <text x="200" y="641" text-anchor="middle" fill="#778078" font-size="10">Errores claros · sin exponer credenciales</text>
+
+    <text x="560" y="112" text-anchor="middle" fill="#315C43" font-size="17" font-weight="700">2. Cuenta nueva · despensa vacía</text>
+    <rect x="430" y="128" width="260" height="560" rx="32" fill="#202A22"/>
+    <rect x="442" y="145" width="236" height="526" rx="23" fill="#F7F8F4"/>
+    <rect x="518" y="154" width="84" height="8" rx="4" fill="#D6DDD7"/>
+    <text x="462" y="207" fill="#202A22" font-size="20" font-weight="700">Mi despensa</text>
+    <text x="462" y="228" fill="#778078" font-size="11">Tus alimentos, en un solo lugar</text>
+    <rect x="462" y="244" width="194" height="55" rx="12" fill="#E9F1E8"/>
+    <circle cx="480" cy="271" r="9" fill="#315C43"/>
+    <text x="496" y="267" fill="#315C43" font-size="10" font-weight="700">0 alimentos por vencer</text>
+    <text x="496" y="283" fill="#315C43" font-size="9">Agrega alimentos para comenzar</text>
+    <rect x="462" y="321" width="91" height="36" rx="10" fill="#FFFFFF" stroke="#315C43"/>
+    <text x="507" y="344" text-anchor="middle" fill="#315C43" font-size="11" font-weight="700">Escanear</text>
+    <rect x="565" y="321" width="91" height="36" rx="10" fill="#315C43"/>
+    <text x="610" y="344" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">+ Agregar</text>
+    <rect x="462" y="374" width="194" height="156" rx="15" fill="#FFFFFF" stroke="#E3E8E3"/>
+    <circle cx="559" cy="421" r="25" fill="#E9F1E8"/>
+    <path d="M559 407 V435 M545 421 H573" stroke="#315C43" stroke-width="3" stroke-linecap="round"/>
+    <text x="559" y="466" text-anchor="middle" fill="#202A22" font-size="12" font-weight="700">Tu despensa está vacía</text>
+    <text x="559" y="486" text-anchor="middle" fill="#778078" font-size="10">Agrega o escanea un alimento</text>
+    <text x="559" y="502" text-anchor="middle" fill="#778078" font-size="10">para comenzar.</text>
+    <rect x="442" y="600" width="236" height="71" rx="0" fill="#FFFFFF"/>
+    <text x="470" y="631" text-anchor="middle" fill="#315C43" font-size="10" font-weight="700">Inicio</text>
+    <text x="526" y="631" text-anchor="middle" fill="#315C43" font-size="10" font-weight="700">Despensa</text>
+    <text x="584" y="631" text-anchor="middle" fill="#778078" font-size="10">Recetas</text>
+    <text x="642" y="631" text-anchor="middle" fill="#778078" font-size="10">Compras</text>
+    <text x="560" y="654" text-anchor="middle" fill="#778078" font-size="9">Datos de despensa guardados por cuenta (UID)</text>
+
+    <text x="920" y="112" text-anchor="middle" fill="#315C43" font-size="17" font-weight="700">3. Escaneo y permisos</text>
+    <rect x="790" y="128" width="260" height="560" rx="32" fill="#202A22"/>
+    <rect x="802" y="145" width="236" height="526" rx="23" fill="#141816"/>
+    <rect x="878" y="154" width="84" height="8" rx="4" fill="#454C47"/>
+    <text x="824" y="207" fill="#FFFFFF" font-size="17" font-weight="700">Escanear alimento</text>
+    <rect x="815" y="231" width="210" height="305" rx="14" fill="#202923"/>
+    <circle cx="920" cy="367" r="62" fill="#26352B"/>
+    <path d="M875 322 H895 V328 H881 V342 H875 Z M945 322 H965 V342 H959 V328 H945 Z M875 392 H881 V406 H895 V412 H875 Z M959 392 H965 V412 H945 V406 H959 Z" fill="#FFFFFF"/>
+    <rect x="884" y="354" width="72" height="27" rx="5" fill="#FFFFFF"/>
+    <path d="M894 358 V377 M901 358 V377 M910 358 V377 M918 358 V377 M928 358 V377 M938 358 V377 M947 358 V377" stroke="#202A22" stroke-width="2"/>
+    <text x="920" y="449" text-anchor="middle" fill="#FFFFFF" font-size="10">Centra el código dentro del recuadro</text>
+    <rect x="815" y="555" width="210" height="52" rx="11" fill="#2C332E"/>
+    <text x="920" y="577" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Permiso denegado</text>
+    <text x="920" y="592" text-anchor="middle" fill="#D5DDD6" font-size="9">Activa la cámara en Ajustes y reintenta</text>
+    <text x="920" y="635" text-anchor="middle" fill="#D5DDD6" font-size="10">Mensajes visibles para error o cámara incompatible</text>
+  </g>
+</svg>

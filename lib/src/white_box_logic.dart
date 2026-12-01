@@ -29,6 +29,8 @@ String? normalizeFoodBarcode(String? value) {
 
 String localMessagesStorageKey(String uid) => 'smartpantry_messages_$uid';
 
+String pantryStorageKey(String uid) => 'smartpantry_pantry_$uid';
+
 String scannedPantryStorageKey(String uid) => 'smartpantry_scanned_pantry_$uid';
 
 String incidentDocumentId(String uid, String code) =>

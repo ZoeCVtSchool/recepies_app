@@ -144,8 +144,9 @@ story += [
         "Las 22 pruebas de lógica cubren correo, contraseña, campos requeridos, "
         "mensajes, códigos GTIN, claves locales por UID, precondiciones de "
         "incidencias y métricas. Una prueba verifica serialización de alimentos "
-        "escaneados y siete pruebas widget validan acceso, registro y pantalla "
-        "estrecha. La suite Flutter suma 30 pruebas."
+        "escaneados y agregados, compatibilidad con datos anteriores, además de "
+        "siete pruebas widget para acceso, registro y pantalla estrecha. La "
+        "suite Flutter suma 32 pruebas."
     ),
     heading("Pruebas de integración", 2),
     paragraph(
@@ -158,9 +159,10 @@ story += [
     paragraph(
         "La cámara Android se integra mediante mobile_scanner y solicita "
         "permisos; el código leído se valida y se guarda por UID, pero su "
-        "funcionamiento físico debe comprobarse en el teléfono. Tres pruebas "
-        "validan el precache y fallback del service worker. Firebase requiere "
-        "conexión incluso cuando el shell PWA está disponible offline."
+        "funcionamiento físico debe comprobarse en el teléfono. Cuatro pruebas "
+        "validan el precache, fallback, primera visita sin red y recursos del "
+        "service worker. Firebase requiere conexión incluso cuando el shell "
+        "PWA está disponible offline."
     ),
 ]
 
@@ -188,19 +190,21 @@ story += [
     table(
         [
             ["Ejecución", "Aprobadas", "Fallidas", "Tiempo"],
-            ["flutter analyze lib test", "Sin problemas", "0", "71.9 s"],
-            ["flutter test --coverage", "30", "0", "8 s runner"],
-            ["npm run test:pwa", "3", "0", "1.95 s"],
+            ["flutter analyze lib test (actual)", "Sin problemas", "0", "10.6 s"],
+            ["flutter test (actual)", "32", "0", "5 s observados"],
+            ["npm run test:pwa", "4", "0", "0.24 s TAP"],
             ["npm run test:rules", "17", "0", "TAP 12.52 s"],
-            ["flutter build web --release", "Build", "0", "116.7 s"],
-            ["flutter build apk --debug", "APK", "0", "456.2 s"],
-            ["GitHub Actions, push en main", "Todos", "0", "Run 2: 8 min 4 s"],
+            ["flutter build apk --debug (actual)", "APK", "0", "67.0 s"],
+            ["flutter build web --release (actual)", "Build", "0", "890.3 s"],
+            ["GitHub Actions, revisión anterior", "Todos", "0", "Run 2: 8 min 4 s"],
         ],
         [5.5 * cm, 3.3 * cm, 2.5 * cm, 4.8 * cm],
     ),
     Spacer(1, 0.12 * cm),
     paragraph(
-        "No hubo pruebas fallidas. Los mensajes PERMISSION_DENIED registrados "
+        "Las ejecuciones locales actuales de análisis y Flutter no tuvieron "
+        "fallos. La suite PWA ampliada aprobó sus cuatro casos. Los mensajes "
+        "PERMISSION_DENIED registrados "
         "por el emulador corresponden a casos que deben rechazar operaciones "
         "ajenas o anónimas. El análisis de Dart confirmó «No issues found!»."
     ),
@@ -236,10 +240,11 @@ story += [
         "<b>Evidencia CI:</b> el proyecto está publicado en "
         '<link href="https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115" '
         'color="#315C43"><u>run 2 de GitHub Actions</u></link>, activado por '
-        "push a main, terminó con éxito en análisis, pruebas Flutter, builds "
+        "push a main, terminó con éxito en análisis, 30 pruebas Flutter, builds "
         "Web/Android, PWA y Firebase Emulator. El run inicial detectó que Flutter "
         "3.50.1 reportaba el import Material como deprecado; se fijó CI a Flutter "
-        "3.47.9, versión validada localmente."
+        "3.47.9, versión validada localmente. Este run antecede a los cambios "
+        "locales actuales; falta publicar para obtener un run nuevo."
     ),
 ]
 

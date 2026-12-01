@@ -7,7 +7,8 @@ Incluye una matriz interactiva para la evaluación de caja negra de la Práctica
 ## Interfaz actual
 
 - **Inicio:** resumen de la despensa, alimentos próximos a caducar y sugerencias.
-- **Despensa:** alimentos de ejemplo y opción para agregar productos.
+- **Despensa:** inicia vacía para cuentas nuevas; agregar y escanear guarda los
+  alimentos localmente por cuenta (UID).
 - **Escaneo de alimentos:** captura códigos de barras compatibles con la cámara
   Android; se solicita el nombre y se guarda el artículo localmente por cuenta.
 - **Recetas:** ideas de platillos con tiempo, dificultad y coincidencia de ingredientes.
@@ -24,11 +25,11 @@ Incluye una matriz interactiva para la evaluación de caja negra de la Práctica
 
 Los reportes usan Firestore y se filtran por el UID autenticado. Los resultados
 de la matriz de caja negra se guardan en almacenamiento local y son específicos
-de la cuenta. Los mensajes y alimentos escaneados también se guardan localmente
-por UID, pero no se sincronizan ni se cifran por la app. La despensa de ejemplo
-permanece en memoria. Los dispositivos de la práctica se simulan en la
-conversación; el adjunto seleccionado se representa por su nombre y no se carga
-ni se transfiere.
+de la cuenta. Los mensajes y alimentos de la despensa también se guardan
+localmente por UID, pero no se sincronizan ni se cifran por la app. Recetas y
+compras permanecen como datos demostrativos en memoria. Los dispositivos de la
+práctica se simulan en la conversación; el adjunto seleccionado se representa
+por su nombre y no se carga ni se transfiere.
 
 La PWA precarga su shell y recursos Flutter para una visita posterior sin red.
 La carga inicial requiere conexión, y autenticación/Firestore continúan
@@ -93,12 +94,26 @@ matriz A1–F2 de la rúbrica y sus pendientes de evidencia están en
 [docs/RUBRICA_EVALUACION.md](docs/RUBRICA_EVALUACION.md). Los logs y reportes
 reproducibles se guardan bajo [evidencias/](evidencias/).
 
+La bitácora A2 con el historial verificable del repositorio está en
+[docs/BITACORA_A2.md](docs/BITACORA_A2.md); la cronología real del resto del
+cuatrimestre debe completarla la estudiante. Los wireframes y criterios B2 se
+encuentran en [docs/DISENO_UX_SMARTPANTRY.md](docs/DISENO_UX_SMARTPANTRY.md) y
+[docs/WIREFRAMES_SMARTPANTRY.svg](docs/WIREFRAMES_SMARTPANTRY.svg). El protocolo
+para cámara, permisos, PWA HTTPS y recuperación física está en
+[docs/VALIDACION_DISPOSITIVO_PWA.md](docs/VALIDACION_DISPOSITIVO_PWA.md).
+
 ## Ejecutar
 
-```sh
+```powershell
 flutter pub get
-flutter run
+flutter devices
+flutter run -d <device-id> --dart-define-from-file=firebase_config.json
 ```
+
+El último comando debe ejecutarse desde la raíz del proyecto y reconstruye la
+app con Firebase configurado. No omitas `--dart-define-from-file`; sin él, la
+aplicación muestra el aviso de configuración requerida. El archivo
+`firebase_config.json` es local e ignorado por Git.
 
 ## Pruebas
 

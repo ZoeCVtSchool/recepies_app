@@ -73,6 +73,10 @@ void main() {
           isNot(localMessagesStorageKey('account-b')),
         );
         expect(
+          pantryStorageKey('account-a'),
+          isNot(pantryStorageKey('account-b')),
+        );
+        expect(
           scannedPantryStorageKey('account-a'),
           isNot(scannedPantryStorageKey('account-b')),
         );

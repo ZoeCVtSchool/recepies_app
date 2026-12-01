@@ -1,5 +1,23 @@
 # Evidencia local de validación — SmartPantry
 
+## Validación de cambios locales — 01-12-2026
+
+Estos resultados corresponden a cambios locales posteriores al run remoto
+`d760fce`; no se han publicado y no tienen aún una ejecución CI asociada.
+
+| Comando / comprobación | Resultado | Tiempo reportado |
+|---|---|---:|
+| `flutter analyze lib test` | Sin problemas | 10.6 s |
+| `flutter test` | 32 aprobadas, 0 fallidas | 5 s observados |
+| `npm run test:pwa` | 4 aprobadas, 0 fallidas | 0.24 s TAP |
+| `flutter build apk --debug` | APK generado correctamente | 67.0 s |
+| `flutter build web --release --dart-define-from-file=firebase_config.json` | Build completado | 890.3 s |
+
+La nueva prueba PWA comprueba que una primera navegación sin red y sin shell
+almacenado responde con HTTP 503 y un mensaje explícito. La estudiante reportó
+que la despensa quedó separada por cuenta en su teléfono; no se adjuntó una
+captura ni se registró aquí una lectura física de cámara/permisos.
+
 ## Entorno
 
 - Sistema: Windows x64

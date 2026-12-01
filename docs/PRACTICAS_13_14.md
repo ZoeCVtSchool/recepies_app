@@ -18,14 +18,17 @@ resultados de un servidor propio inexistente.
 |---|---|---|
 | Función de la app | Validación de inicio de sesión y registro | **WB-F01 (resuelto):** las pruebas anteriores dependían de cuentas demo; se reemplazaron por pruebas de formulario con callbacks controlados, para validar la interfaz sin depender de un servicio remoto. |
 | Comunicación | Firebase Authentication y Firestore desde la app | Una credencial incorrecta, una sesión anónima o un usuario que intente acceder a registros ajenos no debe considerarse una operación exitosa. |
-| Persistencia | Incidencias en Firestore y artículos escaneados en almacenamiento local | Las reglas deben restringir documentos al propietario; los artículos escaneados no deben mezclarse entre cuentas ni perderse al reiniciar. |
+| Persistencia | Incidencias en Firestore y despensa local por cuenta | Las reglas deben restringir documentos al propietario; alimentos agregados o escaneados no deben mezclarse entre UID ni perderse al reiniciar. |
 
 **Riesgo corregido:** WB-F02 observó que los mensajes locales usaban una clave
-compartida por todas las cuentas del mismo navegador. Ahora se guardan bajo
-`smartpantry_messages_<UID>` y los alimentos escaneados bajo
-`smartpantry_scanned_pantry_<UID>`. La lógica prueba que las claves difieren por
-UID. Los valores siguen siendo locales y no están cifrados; no se migró el
-historial heredado porque no se puede atribuir a una cuenta de forma segura.
+compartida por todas las cuentas del mismo navegador. Ahora los mensajes se
+guardan bajo `smartpantry_messages_<UID>` y la despensa bajo
+`smartpantry_pantry_<UID>`. La restauración también reconoce la clave anterior
+de alimentos escaneados `smartpantry_scanned_pantry_<UID>`. La despensa empieza
+vacía para una cuenta sin datos; la aplicación ya no carga alimentos de ejemplo.
+Las pruebas verifican claves diferentes por UID y serialización del modelo. La
+estudiante reportó la separación manual de cuentas en el teléfono. Los valores
+siguen siendo locales y no están cifrados.
 
 ## 2. Pruebas unitarias
 
@@ -41,11 +44,13 @@ cálculo esperado; y excepciones `ArgumentError` para muestras vacías, bytes
 negativos y duración cero. `coverage/lcov.info` registra 47/47 líneas ejecutables
 para `white_box_logic.dart`; corresponde solo a ese módulo, no a toda la app.
 
-`test/pantry_item_test.dart` verifica que el código de barras se conserva al
-serializar/restaurar un alimento escaneado. `test/widget_test.dart` agrega
+`test/pantry_item_test.dart` verifica serialización de alimentos escaneados,
+artículos agregados manualmente y compatibilidad con JSON anterior.
+`test/widget_test.dart` agrega
 **7 pruebas** de interfaz: login vacío, errores de credenciales/conexión, envío
 del login, validación/envío del registro y layout en un viewport de 320×640. En
-total, la suite Flutter ejecuta **30 pruebas**.
+total, la suite Flutter ejecuta **32 pruebas** (22 de lógica, 3 de despensa y 7
+de widgets).
 
 ## 3. Pruebas de integración y persistencia
 
@@ -66,9 +71,10 @@ prueba end-to-end del widget Flutter contra Firebase**, ni certifica un
 proyecto remoto. La persistencia se verifica leyendo de nuevo los documentos
 escritos en el emulador.
 
-`test/pwa_service_worker.test.mjs` incluye **3 pruebas** del precache de
-recursos Flutter, fallback de navegación offline y recuperación de recursos
-estáticos desde caché. No afirma que autenticación o Firestore funcionen sin red.
+`test/pwa_service_worker.test.mjs` incluye **4 pruebas** del precache de
+recursos Flutter, fallback de navegación offline, respuesta explícita si la
+primera visita ocurre sin red y recuperación de recursos estáticos desde caché.
+No afirma que autenticación o Firestore funcionen sin red.
 
 <!-- pagebreak -->
 
@@ -81,9 +87,9 @@ estáticos desde caché. No afirma que autenticación o Firestore funcionen sin 
 | AUT-03 | Unitaria | Límites y excepciones de lógica/métricas | Aprobada |
 | AUT-04 | Integración | Authentication: credencial válida e inválida | Aprobada en emulador |
 | AUT-05 | Integración | Firestore: autorización, rechazo y actualización propia | Aprobada en emulador |
-| AUT-06 | Persistencia | Guardar y volver a leer incidencias; claves locales por UID | Aprobada en emulador y pruebas unitarias |
-| AUT-07 | CI | Workflow para `push`/`pull_request`, análisis, pruebas, builds Web/Android y Firebase Emulator | Configurado y aprobado en GitHub Actions |
-| AUT-08 | CI | Evidencia de ejecución automática posterior a un push | Aprobada; [run 2 exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) |
+| AUT-06 | Persistencia | Guardar y volver a leer incidencias; despensa y claves locales por UID | Aprobada localmente; separación manual reportada en teléfono |
+| AUT-07 | CI | Workflow para `push`/`pull_request`, análisis, pruebas, builds Web/Android y Firebase Emulator | Configurado; último run previo exitoso |
+| AUT-08 | CI | Evidencia de ejecución automática posterior a los cambios actuales | Pendiente de push; el [run 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) corresponde a una revisión anterior |
 
 ## 5. Validación y resultados
 
@@ -92,22 +98,23 @@ Dart 3.13.7 y Node.js 20.20.0) dieron:
 
 | Comando | Aprobadas | Fallidas | Tiempo total observado |
 |---|---:|---:|---:|
-| `flutter analyze lib test` | Sin problemas | 0 | 71.9 s |
-| `flutter test --coverage` | 30 | 0 | El runner reportó 8 s |
-| `npm run test:pwa` | 3 | 0 | TAP reportó 1.95 s |
+| `flutter analyze lib test` (cambios actuales) | Sin problemas | 0 | 10.6 s |
+| `flutter test` (cambios actuales) | 32 | 0 | 5 s observados |
+| `npm run test:pwa` (suite ampliada) | 4 | 0 | TAP reportó 0.24 s |
 | `npm run test:rules` | 17 | 0 | TAP reportó 12.52 s |
-| `flutter build web --release` | Build completado | 0 | 116.7 s |
-| `flutter build apk --debug` | APK generado | 0 | 456.2 s |
-| GitHub Actions, `push` en `main` | Todos los pasos aprobados | 0 | [Run 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) |
+| `flutter build apk --debug` (cambios actuales) | APK generado | 0 | 67.0 s |
+| `flutter build web --release --dart-define-from-file=firebase_config.json` | Build completado | 0 | 890.3 s |
+| GitHub Actions, `push` en `main` | Todos los pasos aprobados en commit anterior | 0 | [Run 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) |
 
 Las salidas `PERMISSION_DENIED` del emulador son respuestas esperadas de las
 pruebas que verifican rechazos de acceso, no pruebas fallidas. No se reportan
-fallos en estas ejecuciones. La Práctica 11 registra como corrección previa de
-WB-F01 la sustitución de dependencias de cuentas demo por callbacks controlados.
-La suite actual tiene 30 pruebas Flutter aprobadas. En esta adaptación se
-aislaron datos locales por UID, se añadió la integración de cámara y se configuró
-el precache PWA. No se atribuyen a esta entrega las correcciones anteriores de
-imports Firebase ni de `@grpc/grpc-js`.
+fallos en las ejecuciones locales actuales de Flutter y PWA. La Práctica 11 registra
+como corrección previa de WB-F01 la sustitución de dependencias de cuentas demo
+por callbacks controlados. La suite Flutter actual tiene 32 pruebas aprobadas.
+En esta adaptación se aislaron los datos locales por UID, se dejó la despensa
+sin productos de ejemplo para cuentas nuevas, se añadió la integración de cámara
+y se configuró el precache PWA. No se atribuyen a esta entrega las correcciones
+anteriores de imports Firebase ni de `@grpc/grpc-js`.
 
 La suite de Firestore se amplió para cubrir entradas incompletas/fuera de rango,
 una consulta autenticada sin resultados y borrado propio confirmado. Un `get`
@@ -124,8 +131,9 @@ completó las 17 pruebas. Los resultados recientes están resumidos en
 El primer run remoto detectó que Flutter `stable` instaló la versión 3.50.1,
 donde el import `package:flutter/material.dart` ya genera avisos incompatibles
 con el análisis configurado. Se fijó el workflow a Flutter 3.47.9, la versión
-probada localmente. El run 2 terminó exitosamente: análisis, 30 pruebas
-Flutter, build Web, APK Android, prueba PWA y Firebase Emulator.
+probada localmente. El run 2 terminó exitosamente en el commit `d760fce`:
+análisis, 30 pruebas Flutter, build Web, APK Android, prueba PWA y Firebase
+Emulator. Los cambios locales posteriores aún no han disparado un nuevo run.
 
 **Reproducción local:**
 
@@ -148,8 +156,9 @@ de Auth/Firestore Emulator. No requiere credenciales Firebase de producción.
 **Evidencia automática:** el proyecto se publicó en
 [`ZoeCVtSchool/recepies_app`](https://github.com/ZoeCVtSchool/recepies_app).
 El push a `main` activó el workflow y el [run 2 terminó en success](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115).
-El run inicial fallido está corregido al fijar Flutter 3.47.9. El commit que
-actualiza esta evidencia también dispara CI por el evento `push`.
+El run inicial fallido está corregido al fijar Flutter 3.47.9. La evidencia de
+ese run corresponde a `d760fce`; se requiere otro push para validar los cambios
+actuales mediante CI.
 
 ## 7. Conclusión técnica
 
@@ -158,6 +167,8 @@ propiedad/persistencia en verificaciones repetibles. Así, los cambios futuros
 pueden detectar regresiones antes de integrarse: las pruebas unitarias aíslan
 la lógica, las de widget verifican la experiencia del login y los emuladores
 comprueban la interacción con Firebase sin modificar datos reales. CI permite
-ejecutarlas automáticamente en cada cambio. La validación local y el run remoto
-están aprobados. El riesgo WB-F02 se mitigó separando claves por UID; el
-almacenamiento local continúa sin cifrado.
+ejecutarlas automáticamente en cada cambio. La validación local actual cubre 32
+pruebas Flutter; la ejecución PWA se amplía con el caso de primera carga offline.
+La separación de claves por UID mitiga mezcla accidental, pero el almacenamiento
+local continúa sin cifrado. El run remoto previo aprobó la versión anterior; los
+cambios locales necesitan una nueva ejecución CI.

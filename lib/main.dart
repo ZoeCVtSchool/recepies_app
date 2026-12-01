@@ -47,12 +47,7 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
   FirebaseFirestore? _firestore;
   StreamSubscription<User?>? _authSubscription;
   final List<ChatMessage> _messages = [];
-  final List<PantryItem> _pantryItems = [
-    PantryItem('Aguacate', '2 piezas', 'Vence en 2 días', '🥑', true),
-    PantryItem('Espinaca', '1 bolsa', 'Vence en 3 días', '🥬', true),
-    PantryItem('Leche', '1 litro', 'Vence en 6 días', '🥛', false),
-    PantryItem('Jitomate', '4 piezas', 'Fresco', '🍅', false),
-  ];
+  final List<PantryItem> _pantryItems = [];
   final List<ShoppingItem> _shoppingItems = [
     ShoppingItem('Tortillas de maíz', false),
     ShoppingItem('Limones', false),
@@ -145,7 +140,7 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
           setState(() {
             if (accountChanged) {
               _messages.clear();
-              _pantryItems.removeWhere((item) => item.barcode != null);
+              _pantryItems.clear();
             }
             _currentAccount = account;
             if (user == null) _selectedIndex = 0;
@@ -176,7 +171,10 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
     try {
       final preferences = await SharedPreferences.getInstance();
       final savedMessages = preferences.getString(localMessagesStorageKey(uid));
-      final savedPantry = preferences.getString(scannedPantryStorageKey(uid));
+      final savedPantry = preferences.getString(pantryStorageKey(uid));
+      final legacyScannedPantry = preferences.getString(
+        scannedPantryStorageKey(uid),
+      );
       final messages = savedMessages == null
           ? <ChatMessage>[]
           : ((jsonDecode(savedMessages) as Map<String, dynamic>)['messages']
@@ -192,13 +190,26 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
                   (item) => PantryItem.fromJson(item as Map<String, dynamic>),
                 )
                 .toList();
+      if (legacyScannedPantry != null) {
+        final legacyItems = (jsonDecode(legacyScannedPantry) as List<dynamic>)
+            .map((item) => PantryItem.fromJson(item as Map<String, dynamic>));
+        for (final item in legacyItems) {
+          if (!pantryItems.any(
+            (savedItem) =>
+                item.barcode != null && savedItem.barcode == item.barcode,
+          )) {
+            pantryItems.add(item);
+          }
+        }
+      }
       if (!mounted || _currentAccount?.uid != uid) return;
       setState(() {
         _messages
           ..clear()
           ..addAll(messages);
-        _pantryItems.removeWhere((item) => item.barcode != null);
-        _pantryItems.addAll(pantryItems);
+        _pantryItems
+          ..clear()
+          ..addAll(pantryItems);
       });
     } catch (error) {
       if (mounted && _currentAccount?.uid == uid) {
@@ -306,14 +317,28 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
   }
 
   Future<void> _addPantryItem() async {
+    final account = _currentAccount;
+    if (account == null) {
+      _showMessage('Inicia sesión para agregar un alimento.');
+      return;
+    }
     final item = await _askForName('Agregar alimento');
-    if (item == null || !mounted) return;
+    if (item == null || !mounted || _currentAccount?.uid != account.uid) return;
+    final updatedItems = List<PantryItem>.of(_pantryItems)
+      ..insert(0, PantryItem(item, '1 pieza', 'Recién agregado', '🥕', false));
+    try {
+      await _persistUserPantryItems(account.uid, updatedItems);
+    } catch (error) {
+      _showMessage('No se pudo guardar el alimento localmente: $error');
+      return;
+    }
+    if (!mounted || _currentAccount?.uid != account.uid) return;
     setState(() {
-      _pantryItems.insert(
-        0,
-        PantryItem(item, '1 pieza', 'Recién agregado', '🥕', false),
-      );
+      _pantryItems
+        ..clear()
+        ..addAll(updatedItems);
     });
+    _showMessage('Alimento agregado y guardado en este dispositivo.');
   }
 
   Future<void> _scanPantryItem() async {
@@ -358,7 +383,7 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
     );
     final updatedItems = List<PantryItem>.of(_pantryItems)..insert(0, item);
     try {
-      await _persistScannedPantryItems(account.uid, updatedItems);
+      await _persistUserPantryItems(account.uid, updatedItems);
     } catch (error) {
       _showMessage('No se pudo guardar el alimento escaneado: $error');
       return;
@@ -372,16 +397,16 @@ class _SmartPantryAppState extends State<SmartPantryApp> {
     _showMessage('Alimento escaneado y guardado en este dispositivo.');
   }
 
-  Future<void> _persistScannedPantryItems(
+  Future<void> _persistUserPantryItems(
     String uid,
     List<PantryItem> items,
   ) async {
     final preferences = await SharedPreferences.getInstance();
     final saved = await preferences.setString(
-      scannedPantryStorageKey(uid),
+      pantryStorageKey(uid),
       jsonEncode(
         items
-            .where((item) => item.barcode != null)
+            .where((item) => !item.isSample)
             .map((item) => item.toJson())
             .toList(),
       ),
@@ -2930,7 +2955,22 @@ class _PantryPage extends StatelessWidget {
         const SizedBox(height: 19),
         _FilterChips(),
         const SizedBox(height: 13),
-        for (final item in items) _PantryItemTile(item: item),
+        if (items.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Text(
+              'Tu despensa está vacía. Agrega o escanea un alimento para comenzar.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _muted, fontSize: 14),
+            ),
+          )
+        else
+          for (final item in items) _PantryItemTile(item: item),
       ],
     );
   }
@@ -3545,6 +3585,7 @@ class PantryItem {
     this.emoji,
     this.isExpiring, {
     this.barcode,
+    this.isSample = false,
   });
 
   final String name;
@@ -3553,6 +3594,7 @@ class PantryItem {
   final String emoji;
   final bool isExpiring;
   final String? barcode;
+  final bool isSample;
 
   Map<String, Object?> toJson() => {
     'name': name,
@@ -3561,6 +3603,7 @@ class PantryItem {
     'emoji': emoji,
     'isExpiring': isExpiring,
     'barcode': barcode,
+    'isSample': isSample,
   };
 
   factory PantryItem.fromJson(Map<String, dynamic> json) => PantryItem(
@@ -3570,6 +3613,7 @@ class PantryItem {
     json['emoji'] as String,
     json['isExpiring'] as bool,
     barcode: json['barcode'] as String?,
+    isSample: json['isSample'] as bool? ?? false,
   );
 }
 

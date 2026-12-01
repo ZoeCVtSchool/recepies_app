@@ -121,6 +121,28 @@ test('offline navigation falls back to the cached application shell', async () =
   assert.match(await response.text(), /cached:https:\/\/smartpantry\.test\//);
 });
 
+test('an offline first navigation reports that no cached shell is available', async () => {
+  const serviceWorker = createServiceWorker(async () => {
+    throw new Error('network offline');
+  });
+  let responsePromise;
+
+  serviceWorker.listeners.get('fetch')({
+    request: {
+      method: 'GET',
+      mode: 'navigate',
+      url: 'https://smartpantry.test/',
+    },
+    respondWith(promise) {
+      responsePromise = promise;
+    },
+  });
+
+  const response = await responsePromise;
+  assert.equal(response.status, 503);
+  assert.match(await response.text(), /requiere conexión para la primera carga/);
+});
+
 test('offline static assets are served from the runtime cache', async () => {
   const serviceWorker = createServiceWorker(async () => {
     throw new Error('network offline');

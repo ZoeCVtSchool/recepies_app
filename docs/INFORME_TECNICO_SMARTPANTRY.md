@@ -4,14 +4,14 @@ institution: Universidad Tecnológica de Querétaro (UTEQ)
 author: Sanra Zoé Cabrera Velázquez
 group: IDGS16
 program: IDGS
-date: Querétaro, Qro. — 30 de noviembre de 2026
+date: Querétaro, Qro. — 1 de diciembre de 2026
 logo: ../logo_halcon_color.png
 ---
 
 ## 1. Resumen ejecutivo
 
 SmartPantry es una aplicación de gestión doméstica de alimentos desarrollada
-con Flutter y Dart. Reúne una despensa de ejemplo, ideas de recetas, una lista
+con Flutter y Dart. Reúne una despensa personal por cuenta, ideas de recetas, una lista
 de compras, autenticación de usuarios y un centro de soporte con incidencias,
 mensajería local y herramientas de evaluación académica. Firebase Authentication
 administra las cuentas; Cloud Firestore guarda las incidencias y aplica
@@ -19,9 +19,10 @@ restricciones de acceso por propietario.
 
 La aplicación se presenta como un cliente multiplataforma, pero la configuración
 Firebase del código está definida específicamente para Web y Android. No existe
-un backend REST propio. Las secciones de despensa, recetas y compras utilizan
-información demostrativa en memoria; no deben interpretarse como módulos con
-persistencia en la nube.
+un backend REST propio. Los alimentos agregados o escaneados se guardan
+localmente por UID; una cuenta nueva comienza con la despensa vacía. Recetas y
+compras continúan como información demostrativa en memoria y no se sincronizan
+con Firebase.
 
 Este informe explica el propósito, la estructura, los módulos, el flujo de
 datos, la seguridad, la configuración, las pruebas y el estado de desarrollo,
@@ -50,7 +51,7 @@ destinos:
 | Sección | Funcionalidad actual | Fuente de datos y alcance |
 |---|---|---|
 | Inicio | Saludo de la cuenta, resumen de alimentos, productos por vencer e ideas de recetas | Muestra objetos precargados y cifras demostrativas; no calcula ahorros reales |
-| Despensa | Presenta alimentos, cantidades y vencimientos; permite agregar elementos y escanear productos con la cámara | La lista de ejemplo sigue en memoria. Los artículos escaneados guardan código y nombre localmente por UID; el nombre se captura manualmente y no se consulta un catálogo externo |
+| Despensa | Presenta alimentos, cantidades y vencimientos; permite agregar elementos y escanear productos con la cámara | Los artículos agregados y escaneados se guardan localmente por UID; una cuenta nueva muestra un estado vacío. El nombre del producto escaneado se captura manualmente y no se consulta un catálogo externo |
 | Recetas | Busca recetas por nombre, duración, dificultad o coincidencia; filtra por menos de 30 minutos y por dificultad fácil | Recetas precargadas localmente; no hay catálogo remoto |
 | Compras | Agrega productos y permite marcarlos como completados; muestra el total pendiente | Lista local en memoria; no sincroniza ni conserva cambios al reiniciar |
 | Soporte | Administra incidencias, muestra conversación local y ofrece matrices de calidad y seguridad | Incidencias en Firestore; mensajes y resultados de caja negra en almacenamiento local |
@@ -92,8 +93,9 @@ el estado de navegación y la lógica de coordinación reside actualmente en
    Firestore. Opcionalmente conecta a emuladores.
 4. Escucha `authStateChanges()` para decidir si muestra acceso o el espacio
    principal.
-5. Restaura mensajes y alimentos escaneados desde `SharedPreferences` usando
-   claves asociadas al UID de la sesión.
+5. Restaura mensajes y alimentos de despensa desde `SharedPreferences` usando
+   claves asociadas al UID de la sesión; si no hay datos para ese UID, la
+   despensa permanece vacía.
 6. El espacio autenticado presenta las cinco secciones con una navegación
    inferior y un `IndexedStack`.
 7. El acceso a la cámara abre una pantalla de escaneo; tras leer un código de
@@ -136,9 +138,9 @@ incidencias con el UID autenticado.
 |---|---|---|
 | Incidencias | Cloud Firestore | Sincronización en tiempo real y control por UID |
 | Mensajes | `SharedPreferences`, JSON bajo `smartpantry_messages_<UID>` | Locales por dispositivo y no cifrados por la app; la clave separa los historiales por cuenta, pero no protege frente a alguien con acceso al dispositivo |
-| Alimentos escaneados | `SharedPreferences`, clave `smartpantry_scanned_pantry_<UID>` | Código y nombre se guardan por cuenta en el dispositivo; no se sincronizan ni se cifran. El nombre lo proporciona la persona; no hay búsqueda de catálogo |
+| Despensa | `SharedPreferences`, JSON bajo `smartpantry_pantry_<UID>`; se reconoce la clave anterior `smartpantry_scanned_pantry_<UID>` | Agregados manuales y escaneados se guardan por cuenta en el dispositivo; no se sincronizan ni cifran. Cuenta nueva vacía; el nombre de escaneo lo proporciona la persona, sin catálogo |
 | Resultados RQ01–RQ14 | `SharedPreferences`, clave `black_box_results_<UID>` | Locales por navegador/cuenta; no se sincronizan entre dispositivos |
-| Despensa | Estado en memoria | Datos iniciales y nuevos elementos se pierden al reiniciar |
+| Despensa | Persistencia local por UID | Los elementos sobreviven al reinicio en ese dispositivo; no se sincronizan entre dispositivos. No se cargan alimentos de demostración en una cuenta nueva |
 | Recetas | Datos precargados | Sin backend ni edición de catálogo |
 | Compras | Estado en memoria | Agregar/marcar no crea persistencia |
 | Archivos adjuntos | Se guarda el nombre seleccionado | El archivo no se carga ni transfiere a Firebase Storage |
@@ -160,9 +162,12 @@ adjuntos.
 | `lib/firebase_options.dart` | Lectura de configuración Firebase mediante `dart-define` |
 | `test/white_box_logic_test.dart` | Pruebas unitarias de lógica |
 | `test/widget_test.dart` | Pruebas de formulario de autenticación |
-| `test/pantry_item_test.dart` | Serialización/restauración de artículos escaneados |
+| `test/pantry_item_test.dart` | Serialización de artículos escaneados y agregados, compatibilidad de datos anteriores |
 | `test/firestore.rules.test.mjs` | Pruebas de Authentication y reglas Firestore con emuladores |
-| `test/pwa_service_worker.test.mjs` | Pruebas del precache y del fallback offline del service worker |
+| `test/pwa_service_worker.test.mjs` | Pruebas de precache, fallback offline, primera visita sin red y recursos estáticos |
+| `docs/BITACORA_A2.md` | Historial real disponible y plantilla para completar avances del cuatrimestre |
+| `docs/DISENO_UX_SMARTPANTRY.md` / `docs/WIREFRAMES_SMARTPANTRY.svg` | Wireframes móviles y criterios de interacción |
+| `docs/VALIDACION_DISPOSITIVO_PWA.md` | Protocolo para pruebas físicas de cámara, permisos, PWA y recuperación |
 | `web/smartpantry-sw.js` | Precarga de recursos Flutter y fallback del shell PWA |
 | `firestore.rules` | Autorización y validación de documentos |
 | `firebase.json` | Hosting, reglas y puertos de emuladores |
@@ -228,12 +233,12 @@ La evidencia guardada en el proyecto registra:
 | Verificación | Resultado reportado | Alcance |
 |---|---|---|
 | `flutter analyze` / `dart analyze lib test` | Sin problemas reportados | Análisis estático del proyecto |
-| Pruebas Flutter | 30 aprobadas: 22 de lógica, 1 de serialización y 7 de widgets | Incluye códigos válidos/inválidos, claves locales por UID, formularios y viewport móvil estrecho |
+| Pruebas Flutter (cambios actuales) | 32 aprobadas: 22 de lógica, 3 de despensa y 7 de widgets | Incluye códigos válidos/inválidos, claves locales por UID, serialización, formularios y viewport móvil estrecho |
 | Auth/Firestore Emulator | 17 aprobadas, 0 fallidas | Cuentas de prueba, reglas, persistencia, límites y actualizaciones concurrentes en emuladores |
-| Pruebas PWA | 3 aprobadas, 0 fallidas | Precache del shell, navegación offline y recuperación de recursos estáticos en entorno simulado |
+| Pruebas PWA | 4 aprobadas, 0 fallidas; TAP reportó 0.24 s | Precache, navegación offline, respuesta 503 antes de tener shell en caché y recuperación de recursos estáticos en entorno simulado |
 | Cobertura del módulo puro | 47/47 líneas ejecutables registradas | Solo `white_box_logic.dart`; no equivale a cobertura total de la aplicación |
-| Compilación web | `flutter build web --release`, completada en 116.7 s | CanvasKit se sirve desde el mismo origen para permitir el cacheo del motor |
-| Compilación Android | `flutter build apk --debug`, completada en 456.2 s | La compilación no sustituye la prueba de cámara en dispositivo físico |
+| Compilación web (actual) | `flutter build web --release --dart-define-from-file=firebase_config.json`, completada en 890.3 s | CanvasKit se sirve desde el mismo origen; el comando usó la configuración local Firebase |
+| Compilación Android | `flutter build apk --debug`, completada en 67.0 s en la validación actual | La compilación no sustituye la prueba de cámara en dispositivo físico |
 
 La última ejecución de la suite del emulador aprobó 17 pruebas; TAP reportó
 **12.52 s** y tres lecturas SDK-loopback midieron **27.53, 33.42 y 20.26 ms**
@@ -260,14 +265,15 @@ que Flutter 3.50.1 introducía avisos deprecados; el workflow se fijó a Flutter
 ## 9. Limitaciones y líneas de mejora
 
 1. **Prueba física del escáner:** verificar en Android el permiso de cámara,
-   captura de códigos y persistencia local; el escáner no se ha probado en el
-   teléfono de la estudiante.
+   captura de códigos y persistencia local. La estudiante reportó haber probado
+   la separación por cuentas en su teléfono; no se adjuntó evidencia de lectura
+   real del sensor ni de los casos de permiso permitido/denegado.
 2. **Catálogo de productos:** el código escaneado se valida y almacena, pero el
    nombre se captura manualmente; no hay API de productos.
 3. **Seguridad local:** mensajes y alimentos se guardan por UID, pero no están
    cifrados por la app ni protegidos frente al acceso al dispositivo.
-4. **Persistencia de despensa y compras:** definir un modelo y almacenarlas si se
-   requiere conservarlas después de cerrar la app.
+4. **Sincronización de despensa y compras:** la despensa sí persiste localmente
+   por UID, pero no se sincroniza entre dispositivos; compras siguen en memoria.
 5. **Filtrado de despensa:** conectar los chips de categoría a la colección,
    pues actualmente solo se actualiza la selección visual.
 6. **Adjuntos:** integrar almacenamiento autorizado si se necesita transferir
@@ -282,7 +288,13 @@ que Flutter 3.50.1 introducía avisos deprecados; el workflow se fijó a Flutter
 10. **Plataformas:** agregar configuración Firebase y pruebas nativas para
    plataformas adicionales antes de garantizar compatibilidad.
 11. **Prueba física/HTTPS:** verificar cámara y permisos en Android y la
-   instalabilidad PWA desde un origen HTTPS publicado.
+   instalabilidad PWA desde un origen HTTPS publicado; seguir
+   `docs/VALIDACION_DISPOSITIVO_PWA.md`.
+12. **Historial del cuatrimestre:** el repositorio solo contiene tres commits,
+   todos del 1 de diciembre de 2026. Completar A2 con fechas y evidencias reales
+   anteriores usando `docs/BITACORA_A2.md`; no inventar cronología.
+13. **Usabilidad:** existen wireframes en `docs/WIREFRAMES_SMARTPANTRY.svg`,
+   pero la evaluación con participantes no se ha realizado.
 
 Las pruebas de conectividad incluidas en `tool/measure_white_box.ps1` requieren
 que el estudiante proporcione un destino propio o autorizado. No hay mediciones
@@ -293,11 +305,11 @@ se deban inferir de los resultados del emulador.
 
 | Bloque | Estado comprobable | Pendiente principal |
 |---|---|---|
-| A. Seguimiento del proyecto | Problema, justificación y cambios actuales documentados | La bitácora histórica completa del cuatrimestre debe aportarla la estudiante |
-| B. Diseño y arquitectura | Arquitectura cliente Flutter/Firebase descrita; viewport estrecho probado | No hay prototipos ni validación de usabilidad con participantes |
+| A. Seguimiento del proyecto | Problema, justificación, cambios actuales y tres commits del mismo día documentados | La bitácora histórica completa del cuatrimestre debe aportarla la estudiante |
+| B. Diseño y arquitectura | Arquitectura descrita, wireframes de baja fidelidad y viewport estrecho probado | Validación de usabilidad con participantes pendiente |
 | C. PWA | Manifiesto, service worker, build Web y pruebas del shell | Instalación/uso en HTTPS publicado requiere comprobación final |
 | D. Dispositivo inteligente | Cámara integrada, validación de códigos, claves por UID y permisos declarados | Escaneo y permisos reales deben probarse en el teléfono Android |
-| E. Seguridad y calidad | Auth, reglas Firestore, pruebas locales y [CI remoto exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) | SharedPreferences no cifra; falta prueba física y de carga remota |
+| E. Seguridad y calidad | Auth, reglas Firestore, 32 pruebas Flutter locales y [CI previo exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) | SharedPreferences no cifra; CI de cambios actuales y prueba física/remota pendientes |
 | F. Presentación | Guía de demostración preparada | La demostración y defensa oral las debe realizar la estudiante |
 
 El detalle criterio por criterio, las decisiones verificables y los pasos
@@ -312,10 +324,10 @@ SmartPantry reúne una interfaz funcional de organización del hogar con un mód
 de soporte que utiliza Authentication y Firestore con autorización por
 propietario. Sus pruebas y evidencias proporcionan una base verificable para la
 lógica de validación, los formularios y las reglas de persistencia. El alcance
-actual debe describirse con precisión: varias funciones de despensa, recetas y
-compras son demostrativas, el chat es local, no existe API REST propia y aún
-faltan pruebas físicas del escáner, instalación HTTPS y rendimiento en servicios
-desplegados.
+actual debe describirse con precisión: la despensa personal se conserva en el
+dispositivo por UID, recetas y compras siguen siendo demostrativas, el chat es
+local y no existe API REST propia. Aún faltan evidencia física del escáner,
+instalación HTTPS y rendimiento en servicios desplegados.
 
 La automatización ayuda a conservar calidad al detectar regresiones en cada
 cambio; el pipeline remoto ahora valida cada push y pull request. Probar el
