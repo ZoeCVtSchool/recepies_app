@@ -4,9 +4,10 @@
 **Versión declarada:** 1.0.0+1  
 **Entorno medido:** Flutter 3.47.9 stable, Dart 3.13.7, Windows x64
 (Windows 11 build 26200); navegador disponible Chrome 157.0.8103.40.  
-**Git:** el root detectado es `C:/Users/HPIncUser`, pero `recepies_proyect` no
-está registrado como archivo rastreado en ese repositorio. El hash del HEAD no
-representa la versión de esta app; se usa la huella SHA-256 de
+**Git histórico P11:** el root detectado entonces era `C:/Users/HPIncUser` y la
+carpeta todavía no estaba versionada. La versión actual está en
+[`ZoeCVtSchool/recepies_app`](https://github.com/ZoeCVtSchool/recepies_app),
+rama `main`; la evidencia histórica de P11 conserva la huella SHA-256 de
 `evidencias/01_estatico/source_fingerprint.txt`.  
 **Código evaluado:** Flutter/Dart en `lib/`, Firebase Authentication y Cloud
 Firestore; reglas en `firestore.rules`.  

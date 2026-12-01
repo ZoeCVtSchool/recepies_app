@@ -68,7 +68,7 @@ REST propia. La integración con backend usa los SDK de Firebase.
 | **D3. Intercambio y procesamiento de información** | Implementado localmente | Se acepta código numérico de 8, 12, 13 o 14 dígitos, se evita duplicar códigos y se guarda código/nombre por UID. El nombre es manual; no existe consulta a catálogo ni intercambio con API de productos. |
 | **D4. Manejo de permisos y compatibilidad** | Parcial | Android declara permiso CAMERA y hardware opcional; iOS incluye descripción de uso; el escáner muestra errores de permiso/no compatibilidad. Falta comprobar permitir/denegar en dispositivo y cámara web mediante HTTPS. |
 | **E1. Protección de información y autenticación** | Parcial | Firebase Authentication y reglas Firestore restringen incidencias al propietario. Mensajes y artículos locales usan claves por UID, pero SharedPreferences no cifra los datos. No se describe como cifrado ni protección contra acceso al dispositivo. |
-| **E2. Pruebas y validación** | Implementado localmente | `flutter analyze lib test` sin problemas; 30 pruebas Flutter, 17 pruebas Auth/Firestore Emulator y 3 pruebas PWA aprobadas. El workflow está configurado; falta una ejecución remota de GitHub Actions. |
+| **E2. Pruebas y validación** | Implementado y ejecutado en CI | `flutter analyze lib test` sin problemas; 30 pruebas Flutter, 17 pruebas Auth/Firestore Emulator y 3 pruebas PWA aprobadas. El [run 2 de GitHub Actions](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) terminó exitosamente e incluyó builds Web y Android. |
 | **E3. Rendimiento, estabilidad y recuperación** | Parcial | Hay validación de errores de autenticación, permisos Firestore, lectura de cámara y almacenamiento; la PWA conserva el shell estático. No hay prueba de carga contra servicio desplegado ni mediciones físicas de rendimiento. |
 | **F1. Demostración funcional** | Pendiente de presentación | Requiere que la estudiante presente la app y pruebe cámara, persistencia, responsive y los límites sin conexión. Esta evidencia no se puede generar en su nombre. |
 | **F2. Dominio técnico y respuestas** | Pendiente de presentación | Requiere explicación oral. Se propone una guía de defensa al final, pero no equivale a la evaluación docente. |
@@ -103,9 +103,11 @@ correspondía a este emulador y se liberó ese PID específico; el reintento ter
 con 17/17 pruebas aprobadas. Los `PERMISSION_DENIED` que aparecen dentro de la
 salida son resultados esperados de casos que prueban rechazo de acceso.
 
-No se afirma una ejecución de GitHub Actions: la carpeta no está conectada a un
-repositorio Git del proyecto. Tampoco se afirma que cámara, permiso real,
-instalación en HTTPS o sincronización desplegada hayan sido probados físicamente.
+El primer run de Actions falló en análisis porque tomó Flutter 3.50.1, donde el
+import de Material genera avisos incompatibles con el análisis actual. El
+workflow se fijó a Flutter 3.47.9 y el [run 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115)
+terminó con todos los pasos aprobados en 8 min 4 s. La cámara, permisos reales, instalación
+PWA en HTTPS y sincronización desplegada aún requieren prueba física.
 
 ## Lista para completar antes de entregar
 
@@ -113,8 +115,9 @@ instalación en HTTPS o sincronización desplegada hayan sido probados físicame
    compatible; repetir denegando el permiso y guardar evidencia de ambos casos.
 2. Cerrar sesión y entrar con otra cuenta para verificar separación local; no
    presentar SharedPreferences como cifrado.
-3. Publicar en el repositorio correcto, ejecutar un `push` y guardar el enlace o
-   captura de un run exitoso de GitHub Actions.
+3. La publicación y evidencia CI ya están completadas: proyecto en
+   [`ZoeCVtSchool/recepies_app`](https://github.com/ZoeCVtSchool/recepies_app) y
+   [run exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115).
 4. Completar A2 con fechas, avances y fuentes reales del cuatrimestre.
 5. Instalar la PWA desde un origen HTTPS, hacer una primera carga online y luego
    comprobar el shell sin red; registrar qué funciones requieren Firebase.

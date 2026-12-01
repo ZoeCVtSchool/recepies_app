@@ -26,6 +26,21 @@ Gradle Plugin usado por Firebase Auth/Core; no impidió generar el APK. Las
 respuestas `PERMISSION_DENIED` esperadas de las pruebas de reglas validan
 rechazos de acceso, no son casos fallidos.
 
+## GitHub Actions
+
+- Repositorio: [ZoeCVtSchool/recepies_app](https://github.com/ZoeCVtSchool/recepies_app)
+- Rama: `main`
+- Commit validado: `cdd7999db84e1518c0d3cbe37e190e2428e95224`
+- Resultado: [run 2, success](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115)
+- Tiempo observado del job: 8 min 4 s (12:02:02–12:10:06 UTC).
+- Pasos aprobados: instalación de Flutter/Node, análisis Dart, pruebas Flutter,
+  build Web, build APK Android, prueba del service worker y Firebase Emulator.
+
+El run 1 falló en `Analyze Dart code`: `channel: stable` instaló Flutter 3.50.1,
+que considera deprecado el import Material usado por esta app. Se fijó la acción
+a Flutter 3.47.9, versión con la que el análisis local había pasado, y el run 2
+terminó exitosamente.
+
 ## Incidente de entorno
 
 El primer intento de `npm run test:rules` no pudo iniciar Firestore porque el
@@ -44,6 +59,5 @@ no una prueba de software fallida.
 - El escáner y los permisos requieren comprobación física en el teléfono
   Android; compilar el APK no prueba el sensor.
 - La instalación PWA en un dominio HTTPS publicado no se verificó.
-- GitHub Actions está configurado en `.github/workflows/ci.yml`, pero no se
-  ejecutó un push ni existe aquí evidencia de un run remoto. La carpeta del
-  proyecto no está conectada a un repositorio Git independiente.
+- GitHub Actions pasó en el repositorio y commit listados arriba; la evidencia
+  cubre esa revisión, no una prueba física del dispositivo.

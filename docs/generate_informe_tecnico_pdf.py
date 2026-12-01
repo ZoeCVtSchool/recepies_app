@@ -45,7 +45,14 @@ def parse_front_matter(lines):
 
 def inline_markup(text):
     value = escape(text, quote=False)
-    value = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", value)
+    value = re.sub(
+        r"\[([^\]]+)\]\((https?://[^)]+)\)",
+        lambda match: (
+            f'<link href="{escape(match.group(2), quote=True)}" '
+            f'color="#315C43"><u>{match.group(1)}</u></link>'
+        ),
+        value,
+    )
     value = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", value)
     value = re.sub(r"`([^`]+)`", r'<font name="Courier">\1</font>', value)
     return value

@@ -82,8 +82,8 @@ estáticos desde caché. No afirma que autenticación o Firestore funcionen sin 
 | AUT-04 | Integración | Authentication: credencial válida e inválida | Aprobada en emulador |
 | AUT-05 | Integración | Firestore: autorización, rechazo y actualización propia | Aprobada en emulador |
 | AUT-06 | Persistencia | Guardar y volver a leer incidencias; claves locales por UID | Aprobada en emulador y pruebas unitarias |
-| AUT-07 | CI | Workflow para `push`/`pull_request`, análisis, pruebas, builds Web/Android y Firebase emulator | Configurado; ejecución GitHub pendiente |
-| AUT-08 | CI | Evidencia de ejecución automática posterior a un push | Pendiente: no se realizó push |
+| AUT-07 | CI | Workflow para `push`/`pull_request`, análisis, pruebas, builds Web/Android y Firebase Emulator | Configurado y aprobado en GitHub Actions |
+| AUT-08 | CI | Evidencia de ejecución automática posterior a un push | Aprobada; [run 2 exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) |
 
 ## 5. Validación y resultados
 
@@ -98,6 +98,7 @@ Dart 3.13.7 y Node.js 20.20.0) dieron:
 | `npm run test:rules` | 17 | 0 | TAP reportó 12.52 s |
 | `flutter build web --release` | Build completado | 0 | 116.7 s |
 | `flutter build apk --debug` | APK generado | 0 | 456.2 s |
+| GitHub Actions, `push` en `main` | Todos los pasos aprobados | 0 | [Run 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) |
 
 Las salidas `PERMISSION_DENIED` del emulador son respuestas esperadas de las
 pruebas que verifican rechazos de acceso, no pruebas fallidas. No se reportan
@@ -120,6 +121,12 @@ completó las 17 pruebas. Los resultados recientes están resumidos en
 `evidencias/02_movil/practice11_flutter_run_latest.txt` y
 `evidencias/04_db/practice11_rules_run_latest.txt`.
 
+El primer run remoto detectó que Flutter `stable` instaló la versión 3.50.1,
+donde el import `package:flutter/material.dart` ya genera avisos incompatibles
+con el análisis configurado. Se fijó el workflow a Flutter 3.47.9, la versión
+probada localmente. El run 2 terminó exitosamente: análisis, 30 pruebas
+Flutter, build Web, APK Android, prueba PWA y Firebase Emulator.
+
 **Reproducción local:**
 
 ```sh
@@ -138,14 +145,11 @@ El pipeline está en `.github/workflows/ci.yml`. Se activa en cada `push` y
 Flutter con cobertura, builds Web/Android, pruebas del service worker y pruebas
 de Auth/Firestore Emulator. No requiere credenciales Firebase de producción.
 
-**Estado de la evidencia automática:** existe configuración del pipeline, pero
-no hay una ejecución de GitHub Actions que se pueda presentar todavía. El Git
-detectado tiene como raíz `C:/Users/HPIncUser`; la carpeta `recepies_proyect` no
-está registrada como proyecto versionado allí. No se hicieron `git add`,
-commit ni push desde esa raíz para evitar publicar archivos ajenos. Para cerrar
-AUT-08, coloca/versiona el proyecto en su repositorio correspondiente, realiza
-un push y guarda el enlace o captura del run exitoso. Una ejecución local no
-sustituye esa evidencia.
+**Evidencia automática:** el proyecto se publicó en
+[`ZoeCVtSchool/recepies_app`](https://github.com/ZoeCVtSchool/recepies_app).
+El push a `main` activó el workflow y el [run 2 terminó en success](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115).
+El run inicial fallido está corregido al fijar Flutter 3.47.9. El commit que
+actualiza esta evidencia también dispara CI por el evento `push`.
 
 ## 7. Conclusión técnica
 
@@ -154,7 +158,6 @@ propiedad/persistencia en verificaciones repetibles. Así, los cambios futuros
 pueden detectar regresiones antes de integrarse: las pruebas unitarias aíslan
 la lógica, las de widget verifican la experiencia del login y los emuladores
 comprueban la interacción con Firebase sin modificar datos reales. CI permite
-ejecutarlas automáticamente en cada cambio. La validación local está aprobada;
-la evidencia remota y el push final siguen pendientes por la estructura Git
-actual. El riesgo WB-F02 se mitigó separando claves por UID; el almacenamiento
-local continúa sin cifrado.
+ejecutarlas automáticamente en cada cambio. La validación local y el run remoto
+están aprobados. El riesgo WB-F02 se mitigó separando claves por UID; el
+almacenamiento local continúa sin cifrado.

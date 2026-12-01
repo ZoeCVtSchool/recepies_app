@@ -250,11 +250,12 @@ dispositivos no se consideran verificados por el emulador.
 
 El workflow de GitHub Actions ejecuta análisis, pruebas Flutter y pruebas de
 reglas en cada `push` y `pull_request`; también compila Web y Android, y ejecuta
-pruebas PWA. En el entorno examinado, la carpeta
-`recepies_proyect` no estaba rastreada como proyecto independiente: la raíz Git
-detectada era `C:/Users/HPIncUser`. Por ello, hay configuración CI, pero no se
-presenta una ejecución remota de GitHub Actions como evidencia ni se realizó un
-push desde el directorio personal.
+pruebas PWA. El proyecto está publicado en
+[`ZoeCVtSchool/recepies_app`](https://github.com/ZoeCVtSchool/recepies_app); el
+[run de Actions 2](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115)
+se activó con un `push` a `main` y terminó exitosamente. El primer run detectó
+que Flutter 3.50.1 introducía avisos deprecados; el workflow se fijó a Flutter
+3.47.9 para usar el mismo SDK validado localmente.
 
 ## 9. Limitaciones y líneas de mejora
 
@@ -280,8 +281,8 @@ push desde el directorio personal.
    no una operación de Firestore.
 10. **Plataformas:** agregar configuración Firebase y pruebas nativas para
    plataformas adicionales antes de garantizar compatibilidad.
-11. **CI remoto:** versionar el proyecto en el repositorio correcto y registrar
-   un run de Actions después de un push.
+11. **Prueba física/HTTPS:** verificar cámara y permisos en Android y la
+   instalabilidad PWA desde un origen HTTPS publicado.
 
 Las pruebas de conectividad incluidas en `tool/measure_white_box.ps1` requieren
 que el estudiante proporcione un destino propio o autorizado. No hay mediciones
@@ -296,7 +297,7 @@ se deban inferir de los resultados del emulador.
 | B. Diseño y arquitectura | Arquitectura cliente Flutter/Firebase descrita; viewport estrecho probado | No hay prototipos ni validación de usabilidad con participantes |
 | C. PWA | Manifiesto, service worker, build Web y pruebas del shell | Instalación/uso en HTTPS publicado requiere comprobación final |
 | D. Dispositivo inteligente | Cámara integrada, validación de códigos, claves por UID y permisos declarados | Escaneo y permisos reales deben probarse en el teléfono Android |
-| E. Seguridad y calidad | Auth, reglas Firestore, pruebas Flutter, emulator y PWA | SharedPreferences no cifra; falta un run remoto de CI |
+| E. Seguridad y calidad | Auth, reglas Firestore, pruebas locales y [CI remoto exitoso](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115) | SharedPreferences no cifra; falta prueba física y de carga remota |
 | F. Presentación | Guía de demostración preparada | La demostración y defensa oral las debe realizar la estudiante |
 
 El detalle criterio por criterio, las decisiones verificables y los pasos
@@ -313,9 +314,11 @@ propietario. Sus pruebas y evidencias proporcionan una base verificable para la
 lógica de validación, los formularios y las reglas de persistencia. El alcance
 actual debe describirse con precisión: varias funciones de despensa, recetas y
 compras son demostrativas, el chat es local, no existe API REST propia y aún
-faltan evidencias de CI remota y pruebas sobre servicios desplegados.
+faltan pruebas físicas del escáner, instalación HTTPS y rendimiento en servicios
+desplegados.
 
 La automatización ayuda a conservar calidad al detectar regresiones en cada
-cambio; separar la lógica y los servicios, cerrar el riesgo de privacidad del
-chat y ejecutar CI desde el repositorio correspondiente son los siguientes
-pasos para fortalecer mantenibilidad y confiabilidad.
+cambio; el pipeline remoto ahora valida cada push y pull request. Probar el
+escáner en hardware real, cifrar datos locales si el modelo de riesgo lo
+requiere y mejorar la modularidad son siguientes pasos para fortalecer
+mantenibilidad y confiabilidad.

@@ -20,8 +20,9 @@ ejecuciones recientes de las Prácticas 13/14 y la rúbrica están resumidas en
   en UTC cuando está disponible).
 - Servidor Firebase remoto/Hosting: no se midió en esta evidencia
 - Tipo de conexión: no aplica a pruebas locales; completar para mediciones reales
-- Commit de la app: no disponible; el directorio Flutter no está versionado en
-  la raíz Git detectada. `git log` en esa raíz no identifica esta versión.
+- Estado histórico P11: el proyecto todavía no estaba versionado. La versión
+  actual se publicó en `ZoeCVtSchool/recepies_app`, rama `main`, commit
+  `cdd7999`; el workflow de Actions terminó exitosamente (run 2).
 - Huella SHA-256 de archivos evaluados: `01_estatico/source_fingerprint.txt`
 
 ## Índice
@@ -41,7 +42,7 @@ ejecuciones recientes de las Prácticas 13/14 y la rúbrica están resumidas en
 - `05_red/`: pendiente de medir ICMP y Hosting desde una conexión registrada.
 - `06_carga/`: pendiente de elegir URL/endpoint propio de prueba y autorización.
 - `07_rubrica/`: resultados actuales de análisis, pruebas Flutter/PWA/Firebase,
-  builds y limitaciones de verificación física/remota.
+  builds, run remoto de GitHub Actions y limitaciones de verificación física.
 
 No usar `demo-smartpantry` como proyecto de producción ni enviar cargas a
 servicios ajenos. Registra dispositivo, sistema operativo, servidor, conexión y

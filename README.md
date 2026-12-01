@@ -119,8 +119,9 @@ métricas y los hallazgos reproducibles están en
 Los componentes, matriz AUT-01–AUT-08, resultados de ejecución local y alcance
 del pipeline de las Prácticas 13 y 14 están en
 [docs/PRACTICAS_13_14.md](docs/PRACTICAS_13_14.md). El workflow se ejecuta en
-push y pull request; la evidencia de una ejecución en GitHub requiere publicar
-este proyecto en su repositorio correspondiente. El reporte está también en
+push y pull request. El run exitoso del push a `main` está en
+[GitHub Actions](https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115).
+El reporte está también en
 [PDF](docs/PRACTICAS_13_14.pdf).
 
 La descripción institucional de módulos, arquitectura, almacenamiento,

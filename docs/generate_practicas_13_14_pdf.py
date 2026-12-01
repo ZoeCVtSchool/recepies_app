@@ -175,8 +175,8 @@ story += [
             ["AUT-04", "Integración", "Inicio de sesión válido e inválido", "Aprobada"],
             ["AUT-05", "Integración", "Guardado y rechazo por reglas", "Aprobada"],
             ["AUT-06", "Persistencia", "Firestore y claves locales por UID", "Aprobada localmente"],
-            ["AUT-07", "CI", "Push/PR, build web, pruebas PWA y Firebase", "Configurada"],
-            ["AUT-08", "CI", "Ejecución automática demostrada", "Pendiente"],
+            ["AUT-07", "CI", "Push/PR, pruebas y builds Web/Android", "Aprobada en run 2"],
+            ["AUT-08", "CI", "Ejecución automática después del push", "Aprobada"],
         ],
         [1.4 * cm, 2.4 * cm, 8.7 * cm, 3.6 * cm],
     ),
@@ -194,6 +194,7 @@ story += [
             ["npm run test:rules", "17", "0", "TAP 12.52 s"],
             ["flutter build web --release", "Build", "0", "116.7 s"],
             ["flutter build apk --debug", "APK", "0", "456.2 s"],
+            ["GitHub Actions, push en main", "Todos", "0", "Run 2: 8 min 4 s"],
         ],
         [5.5 * cm, 3.3 * cm, 2.5 * cm, 4.8 * cm],
     ),
@@ -228,16 +229,17 @@ story += [
     paragraph(
         "El archivo .github/workflows/ci.yml se activa con push y pull_request. "
         "Instala Java, Flutter y Node.js; ejecuta análisis, pruebas Flutter, "
-        "build web, pruebas PWA y Firebase Emulator. No usa claves ni datos "
-        "reales de producción."
+        "builds Web/Android, pruebas PWA y Firebase Emulator. No usa claves ni "
+        "datos reales de producción."
     ),
     paragraph(
-        "<b>Limitación de evidencia:</b> la carpeta de la aplicación no está "
-        "rastreada como proyecto independiente en el repositorio Git detectado "
-        "(raíz C:/Users/HPIncUser). Por seguridad no se hicieron add, commit ni "
-        "push desde ese directorio. AUT-07 está configurada, pero AUT-08 requiere "
-        "publicar el proyecto completo en su repositorio correcto y realizar un "
-        "push. Una ejecución local no sustituye la evidencia de GitHub Actions."
+        "<b>Evidencia CI:</b> el proyecto está publicado en "
+        '<link href="https://github.com/ZoeCVtSchool/recepies_app/actions/runs/46642146115" '
+        'color="#315C43"><u>run 2 de GitHub Actions</u></link>, activado por '
+        "push a main, terminó con éxito en análisis, pruebas Flutter, builds "
+        "Web/Android, PWA y Firebase Emulator. El run inicial detectó que Flutter "
+        "3.50.1 reportaba el import Material como deprecado; se fijó CI a Flutter "
+        "3.47.9, versión validada localmente."
     ),
 ]
 
